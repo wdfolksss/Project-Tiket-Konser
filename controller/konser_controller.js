@@ -1,9 +1,7 @@
-const express = require('express')
-const router = express.Router()
 const conn = require('../config/connection')
 
 // Menampilkan semua data konser
-router.get('/konser', (req, res) => {
+const getAllKonser = (req, res) => {
     let sql = 'SELECT * FROM konser'
 
     conn.query(sql, (err, result) => {
@@ -20,10 +18,10 @@ router.get('/konser', (req, res) => {
             result: result
         })
     })
-})
+}
 
-// Menampilkan detail konser berdasarkan ID
-router.get('/konser/:id', (req, res) => {
+// Menampilkan detail konser
+const getKonserById = (req, res) => {
     let id = req.params.id
     let sql = 'SELECT * FROM konser WHERE id_konser = ?'
 
@@ -41,10 +39,10 @@ router.get('/konser/:id', (req, res) => {
             result: result
         })
     })
-})
+}
 
 // Menambahkan data konser
-router.post('/konser', (req, res) => {
+const insertKonser = (req, res) => {
     let data = {
         nama_konser: req.body.nama_konser,
         artis: req.body.artis,
@@ -70,10 +68,10 @@ router.post('/konser', (req, res) => {
             message: 'Konser berhasil ditambahkan'
         })
     })
-})
+}
 
 // Mengubah data konser
-router.put('/konser/:id', (req, res) => {
+const updateKonser = (req, res) => {
     let id = req.params.id
 
     let data = {
@@ -101,10 +99,10 @@ router.put('/konser/:id', (req, res) => {
             message: 'Data konser berhasil diubah'
         })
     })
-})
+}
 
 // Menghapus data konser
-router.delete('/konser/:id', (req, res) => {
+const deleteKonser = (req, res) => {
     let id = req.params.id
     let sql = 'DELETE FROM konser WHERE id_konser = ?'
 
@@ -121,6 +119,12 @@ router.delete('/konser/:id', (req, res) => {
             message: 'Konser berhasil dihapus'
         })
     })
-})
+}
 
-module.exports = router
+module.exports = {
+    getAllKonser,
+    getKonserById,
+    insertKonser,
+    updateKonser,
+    deleteKonser
+}
