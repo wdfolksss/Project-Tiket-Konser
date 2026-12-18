@@ -1,6 +1,9 @@
 const express = require('express')
 const app = express()
 const tiketRouter = require('./router/tiket_router')
+const logging = require('./middleware/logging');
+
+app.use(logging)
 
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
