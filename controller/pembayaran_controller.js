@@ -42,9 +42,9 @@ const insertPembayaran = (req, res) => {
     }
 
     let sql = `SELECT * FROM pemesanan
-    WHERE id_pemesanan = ?`
+    WHERE id_pemesanan = ? AND id_user = ?`
 
-    conn.query(sql, [id_pemesanan], (err, result) => {
+    conn.query(sql, [id_pemesanan, req.user.id_user], (err, result) => {
         if (err) {
             return res.status(500).json({
                 status: false,
@@ -61,10 +61,10 @@ const insertPembayaran = (req, res) => {
 
         let pemesanan = result[0]
 
-        if (pemesanan.status === 'dibayar') {
+        if (pemesanan.status === 'berhasil') {
             return res.status(400).json({
                 status: false,
-                message: 'Pemesanan sudah dibayar'
+                message: 'Pemesanan berhasil dibayar'
             })
         }
 
@@ -102,10 +102,7 @@ const insertPembayaran = (req, res) => {
                     SET status = ?
                     WHERE id_pemesanan = ?`
 
-                    conn.query(
-                        sqlUpdate,
-                        ['dibayar', id_pemesanan],
-                        (err) => {
+                    conn.query(sqlUpdate, ['berhasil', id_pemesanan], (err) => {
                             if (err) {
                                 return conn.rollback(() => {
                                     res.status(500).json({

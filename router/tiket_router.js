@@ -34,17 +34,10 @@ route.get('/pemesanan/:id', auth, role('user'), pemesanan.getDetailPemesanan)
 route.post('/pemesanan', auth, role('user'), pemesanan.insertPemesanan)
 
 // ROUTER PEMBAYARAN
-route.get('/pembayaran', pembayaran.getPembayaran)
-route.post('/pembayaran', pembayaran.insertPembayaran)
+route.get('/pembayaran', auth, role('admin'), pembayaran.getPembayaran)
+route.post('/pembayaran', auth, role('user'), pembayaran.insertPembayaran)
 
-// ROUTER E-TIKET
-route.post('/e-tiket/generate/:id_pemesanan', etiket.generateETiket)
-route.get('/e-tiket/:id_pemesanan', etiket.getETiket)
+route.post('/e-tiket/generate/:id_pemesanan', auth, role('user'), etiket.generateETiket)
+route.get('/e-tiket/:id_pemesanan', auth, role('user'), etiket.getETiket)
 
-// ROUTER KONSER (auth)
-route.delete('/konser/:id', auth, konser.deleteKonser)
-
-// ROUTER KATEGORI TIKET (auth)
-route.delete('/kategori-tiket/:id', auth, kategori.deleteKategori)
 module.exports = route
-

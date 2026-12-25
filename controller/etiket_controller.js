@@ -23,7 +23,7 @@ const generateETiket = (req, res) => {
             })
         }
 
-        if (result[0].status !== 'dibayar') {
+        if (result[0].status !== 'berhasil') {
             return res.status(400).json({
                 status: false,
                 message: 'Pemesanan belum dibayar'
@@ -115,9 +115,9 @@ const generateETiket = (req, res) => {
                             let kode_tiket = 'TKT-' +
                                 crypto.randomBytes(5).toString('hex').toUpperCase()
 
-                            let sqlInsert = 
-                            `INSERT INTO e_tiket
-                            (id_detail, kode_tiket, status)VALUES (?, ?, ?)`
+                            let sqlInsert = `INSERT INTO e_tiket
+                            (id_detail, kode_tiket, status)
+                            VALUES (?, ?, ?)`
 
                             conn.query(
                                 sqlInsert,
@@ -183,6 +183,13 @@ const getETiket = (req, res) => {
             return res.status(500).json({
                 status: false,
                 message: 'Gagal mengambil data e-tiket'
+            })
+        }
+
+        if (result.length === 0) {
+             return res.status(404).json({
+                status: false,
+                message: 'E-tiket tidak ditemukan'
             })
         }
 
