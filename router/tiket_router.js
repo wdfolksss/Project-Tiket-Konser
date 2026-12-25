@@ -9,28 +9,29 @@ const pembayaran = require('../controller/pembayaran_controller')
 const etiket = require('../controller/etiket_controller')
 const validasiKategori = require('../middleware/validasi_kategori')
 const auth = require('../middleware/auth')
+const role = require('../middleware/role')
 
 // ROUTER LOGIN
 route.post('/login', login.login)
+route.post('/logout', auth, login.logout)
 
 // ROUTER KONSER
 route.get('/konser', konser.getAllKonser)
 route.get('/konser/:id', konser.getKonserById)
-route.post('/konser', konser.insertKonser)
-route.put('/konser/:id', konser.updateKonser)
-route.delete('/konser/:id', konser.deleteKonser)
+route.post('/konser', auth, role('admin'), konser.insertKonser)
+route.put('/konser/:id', auth, role('admin'), konser.updateKonser)
+route.delete('/konser/:id', auth, role('admin'), konser.deleteKonser)
 
 // ROUTER KATEGORI TIKET
 route.get('/kategori-tiket/:id_konser', kategori.getKategori)
-// route.post('/kategori-tiket', kategori.insertKategori)
-route.post('/kategori-tiket', validasiKategori, kategori.insertKategori)
-route.put('/kategori-tiket/:id', kategori.updateKategori)
-// route.delete('/kategori-tiket/:id', kategori.deleteKategori)
+route.post('/kategori-tiket', auth, role('admin'), validasiKategori, kategori.insertKategori)
+route.put('/kategori-tiket/:id', auth, role('admin'), kategori.updateKategori)
+route.delete('/kategori-tiket/:id', auth, role('admin'), kategori.deleteKategori)
 
 // ROUTER PEMESANAN
-route.get('/pemesanan/user/:id_user', pemesanan.getPemesananUser)
-route.get('/pemesanan/:id', pemesanan.getDetailPemesanan)
-route.post('/pemesanan', pemesanan.insertPemesanan)
+route.get('/pemesanan/user', auth, role('user'), pemesanan.getPemesananUser)
+route.get('/pemesanan/:id', auth, role('user'), pemesanan.getDetailPemesanan)
+route.post('/pemesanan', auth, role('user'), pemesanan.insertPemesanan)
 
 // ROUTER PEMBAYARAN
 route.get('/pembayaran', pembayaran.getPembayaran)

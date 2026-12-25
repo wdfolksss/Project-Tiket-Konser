@@ -1,40 +1,49 @@
+const db = require('../config/connection')
+const jwt = require('jsonwebtoken')
 
-const conn = require('../config/connection')
-
-// Login pengguna dan admin
 const login = (req, res) => {
-    let email = req.body.email
-    let password = req.body.password
+    const { email, password } = req.body
 
-    let sql = 'SELECT * FROM users WHERE email = ?'
+    if (!email || !password) {
+        return res.status(400).json({
+            status: false,
+            message: 'Email dan password wajib diisi'
+        })
+    }
 
-    conn.query(sql, [email], (err, result) => {
+    const sql = 'SELECT * FROM users WHERE email = ?'
+
+    db.query(sql, [email], (err, result) => {
         if (err) {
             return res.status(500).json({
                 status: false,
-                message: 'Terjadi kesalahan saat login'
+                message: err.message
             })
         }
 
-        if (result.length === 0) {
+        if (result.length === 0 || result[0].password !== password) {
             return res.status(401).json({
                 status: false,
-                message: 'Email tidak ditemukan'
+                message: 'Email atau password salah'
             })
         }
 
-        let user = result[0]
+        const user = result[0]
 
-        if (password !== user.password) {
-            return res.status(401).json({
-                status: false,
-                message: 'Password salah'
-            })
-        }
+        const token = jwt.sign(
+            {
+                id_user: user.id_user,
+                email: user.email,
+                role: user.role
+            },
+            'consera_secret',
+            { expiresIn: '1h' }
+        )
 
         res.json({
             status: true,
             message: 'Login berhasil',
+            token: token,
             data: {
                 id_user: user.id_user,
                 nama: user.nama,
@@ -45,6 +54,11 @@ const login = (req, res) => {
     })
 }
 
-module.exports = {
-    login
+const logout = (req, res) => {
+    res.json({
+        status: true,
+        message: 'Logout berhasil'
+    })
 }
+
+module.exports = { login, logout }

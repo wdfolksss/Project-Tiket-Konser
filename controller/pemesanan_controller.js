@@ -2,7 +2,7 @@ const conn = require('../config/connection')
 
 // Menampilkan riwayat pemesanan pengguna
 const getPemesananUser = (req, res) => {
-    let id = req.params.id_user
+    let id = req.user.id_user
 
     let sql = `SELECT pemesanan.*, 
                detail_pemesanan.id_detail,
@@ -60,9 +60,9 @@ const getDetailPemesanan = (req, res) => {
             ON detail_pemesanan.id_kategori = kategori_tiket.id_kategori
         LEFT JOIN konser 
             ON kategori_tiket.id_konser = konser.id_konser
-        WHERE pemesanan.id_pemesanan = ?`
+        WHERE pemesanan.id_pemesanan = ? AND pemesanan.id_user = ?`
 
-    conn.query(sql, [id], (err, result) => {
+    conn.query(sql, [id, req.user.id_user], (err, result) => {
         if (err) {
             return res.status(500).json({
                 status: false,
@@ -87,10 +87,10 @@ const getDetailPemesanan = (req, res) => {
 
 // Membuat pemesanan tiket
 const insertPemesanan = (req, res) => {
-    let id_user = req.body.id_user
+    let id_user = req.user.id_user
     let items = req.body.items
 
-    if (!id_user || !Array.isArray(items) || items.length === 0) {
+    if (!Array.isArray(items) || items.length === 0) {
         return res.status(400).json({
             status: false,
             message: 'ID pengguna dan daftar tiket wajib diisi'
@@ -141,7 +141,7 @@ const insertPemesanan = (req, res) => {
                     return conn.rollback(() => {
                         res.status(404).json({
                             status: false,
-                            message: 'Kategori tiket tidak ditemukan'
+                            message: 'Kategori tiket ditemukan'
                         })
                     })
                 }
