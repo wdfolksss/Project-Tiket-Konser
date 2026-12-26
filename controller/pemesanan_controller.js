@@ -141,7 +141,7 @@ const insertPemesanan = (req, res) => {
                     return conn.rollback(() => {
                         res.status(404).json({
                             status: false,
-                            message: 'Kategori tiket ditemukan'
+                            message: 'Kategori tiket tidak ditemukan'
                         })
                     })
                 }

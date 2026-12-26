@@ -71,6 +71,7 @@ const insertKonser = (req, res) => {
 }
 
 // Mengubah data konser
+// Mengubah data konser
 const updateKonser = (req, res) => {
     let id = req.params.id
 
@@ -91,6 +92,13 @@ const updateKonser = (req, res) => {
             return res.status(500).json({
                 status: false,
                 message: 'Gagal mengubah data konser'
+            })
+        }
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                status: false,
+                message: 'Data konser tidak ditemukan atau tidak ada perubahan'
             })
         }
 

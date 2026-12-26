@@ -6,9 +6,9 @@ const generateETiket = (req, res) => {
     let id_pemesanan = req.params.id_pemesanan
 
     let sql = `SELECT * FROM pemesanan
-    WHERE id_pemesanan = ?`
+    WHERE id_pemesanan = ? AND id_user = ?`
 
-    conn.query(sql, [id_pemesanan], (err, result) => {
+    conn.query(sql, [id_pemesanan, req.user.id_user], (err, result) => {
         if (err) {
             return res.status(500).json({
                 status: false,
@@ -176,9 +176,10 @@ const getETiket = (req, res) => {
             ON detail_pemesanan.id_kategori = kategori_tiket.id_kategori
         JOIN konser
             ON kategori_tiket.id_konser = konser.id_konser
-        WHERE pemesanan.id_pemesanan = ?`
+        WHERE pemesanan.id_pemesanan = ?
+        AND pemesanan.id_user = ?`
 
-    conn.query(sql, [id], (err, result) => {
+    conn.query(sql, [id, req.user.id_user], (err, result) => {
         if (err) {
             return res.status(500).json({
                 status: false,
