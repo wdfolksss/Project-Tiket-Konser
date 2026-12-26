@@ -37,6 +37,7 @@ route.post('/pemesanan', auth, role('user'), pemesanan.insertPemesanan)
 route.get('/pembayaran', auth, role('admin'), pembayaran.getPembayaran)
 route.post('/pembayaran', auth, role('user'), pembayaran.insertPembayaran)
 
+//ROUTER E-TIKET
 route.post('/e-tiket/generate/:id_pemesanan', auth, role('user'), etiket.generateETiket)
 route.get('/e-tiket/:id_pemesanan', auth, role('user'), etiket.getETiket)
 
